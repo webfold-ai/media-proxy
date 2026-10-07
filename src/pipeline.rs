@@ -52,7 +52,49 @@ pub fn process_media(
     }
 
     // 3. Decode source media into canonical RGBA8 Image
+    //
+    // For a plain JPEG resize/thumbnail (the common case, and the case the original cold-path
+    // benchmark measured — bench/tas-media-proxy-cold-hot-2026-09-20.md in webfold-bench found
+    // this path 2.6x slower than upstream imgproxy on first-touch requests), decode straight at
+    // the resolution the request actually needs via `decode_scaled` (DCT-domain half-scale —
+    // see transcode's jpeg.rs `idct4x4_half`) instead of always paying full-resolution decode
+    // cost before immediately throwing most of it away in `apply_resize`. Gated narrowly and
+    // conservatively: only when there is no operation that needs original-pixel-space
+    // coordinates (crop/trim/watermark/padding/extend all reference absolute offsets that a
+    // reduced decode would silently misplace), and only when the source is at least 2x the
+    // target in both dimensions (so this is always a downscale-then-maybe-small-further-resize,
+    // never an upscale — `enlarge` semantics stay exactly as before).
+    let can_fast_decode = options.crop.is_none()
+        && options.trim.is_none()
+        && options.watermark.is_none()
+        && options.watermark_text.is_none()
+        && options.padding.is_none()
+        && options.extend_aspect_ratio.is_none()
+        && apeiron.format() != ImageFormat::Mp4
+        && apeiron.format() != ImageFormat::H264;
+    let fast_decode_denom = if can_fast_decode {
+        let target_w = (options.width as f32 * options.dpr * options.zoom.0).round() as u32;
+        let target_h = (options.height as f32 * options.dpr * options.zoom.1).round() as u32;
+        transcode::jpeg::peek_dimensions(apeiron.bytes()).and_then(|(sw, sh)| {
+            if target_w > 0
+                && target_h > 0
+                && sw >= target_w.saturating_mul(2)
+                && sh >= target_h.saturating_mul(2)
+            {
+                Some(2usize)
+            } else {
+                None
+            }
+        })
+    } else {
+        None
+    };
+
     let mut img = match apeiron.format() {
+        ImageFormat::Jpeg if fast_decode_denom.is_some() => {
+            transcode::jpeg::decode_scaled(apeiron.bytes(), fast_decode_denom.unwrap())
+                .map_err(PipelineError::DecodeFailed)?
+        }
         ImageFormat::Mp4 => {
             let mut frames = transcode::mp4::decode_rgba_h264_mp4(apeiron.bytes())
                 .map_err(|e| PipelineError::DecodeFailed(e))?;

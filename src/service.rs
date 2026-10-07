@@ -255,10 +255,24 @@ impl MediaProxyService {
             );
         }
 
-        // Cache MISS: Execute transformation pipeline
+        // Cache MISS: Execute transformation pipeline.
+        //
+        // `process_media` is synchronous and CPU-bound (decode/resize/encode) — calling it
+        // directly here would block whichever tokio async worker thread picks up this future
+        // for the entire duration, starving every other request that worker thread would
+        // otherwise service (I/O-bound work included), with no benefit from the runtime's
+        // multi-core scheduling. `spawn_blocking` moves it onto tokio's dedicated blocking
+        // thread pool (sized far larger than the async worker pool, default 512), so concurrent
+        // requests actually run their CPU-bound work in parallel across cores instead of
+        // serializing on however many async worker threads exist.
         self.metrics.cache_misses.fetch_add(1, Ordering::Relaxed);
-        let (output_bytes, final_format) = process_media(&apeiron, &parsed.options, watermark_apeiron.as_ref())
-            .map_err(|e| (StatusCode::UNPROCESSABLE_ENTITY, format!("Processing failed: {}", e)))?;
+        let options_for_blocking = parsed.options.clone();
+        let (output_bytes, final_format) = tokio::task::spawn_blocking(move || {
+            process_media(&apeiron, &options_for_blocking, watermark_apeiron.as_ref())
+        })
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Processing task panicked: {}", e)))?
+        .map_err(|e| (StatusCode::UNPROCESSABLE_ENTITY, format!("Processing failed: {}", e)))?;
 
         // Store into Lorelake chunk deduplicating cache
         let version_hash = self.cache.put(&cache_key, &output_bytes).await;
