@@ -1,4 +1,4 @@
-//! Content-addressed media caching standing on SangDB / Lorelake.
+//! Content-addressed media caching standing on IotaDB / Lorelake.
 //!
 //! Every transformed media asset is chunked, content-deduplicated, and stored
 //! in Lorelake under a deterministic BLAKE3 key derived from the Apeiron source digest,
@@ -7,13 +7,13 @@
 //! Cache hits bypass decoding, resizing, and encoding entirely, returning
 //! chunk-reassembled bytes and the immutable Lorelake version hash as the HTTP ETag.
 
-use bedrock::sangdb::Lorelake;
+use bedrock::iotadb::Lorelake;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use crate::apeiron::ImageFormat;
 
-/// Thread-safe wrapper over SangDB / Lorelake for media deduplication and caching.
+/// Thread-safe wrapper over IotaDB / Lorelake for media deduplication and caching.
 #[derive(Clone)]
 pub struct LorelakeMediaCache {
     lake: Arc<RwLock<Lorelake>>,

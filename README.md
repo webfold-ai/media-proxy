@@ -1,6 +1,6 @@
 # tas-media-proxy
 
-Sovereign pure-Rust media proxy for Tasmanian Cloud (100% imgproxy API compatible, zero Cgo, SangDB/Lorelake cache, Biota SSRF guards) Ptyktos primitives underneath.
+Sovereign pure-Rust media proxy for Tasmanian Cloud (100% imgproxy API compatible, zero Cgo, IotaDB/Lorelake cache, Biota SSRF guards) Ptyktos primitives underneath.
 
 ## What it is
 
