@@ -15,7 +15,7 @@ For nearly a decade, the gold standard in this space has been **imgproxy**—a p
 Today, we introduce **`tas-media-proxy`** (and the managed **Tas Media Cloud** service on `tasmanian.cloud`), an open-source, 100% API-compatible sovereign media proxy rewritten entirely from first principles:
 - **Zero C / Cgo / libvips dependencies**: 100% pure Rust standing on `fold/transcode` and `bedrock` async I/O.
 - **Apeiron Unformed Buffers**: Content-addressed zero-copy memory representations indexed via BLAKE3.
-- **SangDB Lorelake Caching**: O(1) content-addressed chunk deduplication that returns warm media transforms in **761 microseconds**.
+- **IotaDB Lorelake Caching**: O(1) content-addressed chunk deduplication that returns warm media transforms in **761 microseconds**.
 - **Biota SSRF Hardening**: Cryptographically-pinned DNS resolution and hardware-enforced private subnet blocking.
 - **Complete Feature Parity with imgproxy Pro**: Video keyframing, encrypted URLs, unsharp masking, advanced gravity cropping, duotone/colorization, and text watermarking—fully open source.
 - **3.87× Higher Throughput (308.08 vs 79.62 req/s) & 5.8× Lower Median Latency (4.30ms vs 24.92ms)** on the official ETH Zurich DIV2K 2K resolution validation benchmark.
@@ -60,7 +60,7 @@ tas-media-proxy Sovereign Architecture:
 └──────────────┬──────────────────────────────────────────────┘
                ▼ (Cache Lookup)
 ┌─────────────────────────────────────────────────────────────┐
-│  SangDB Lorelake Content-Addressed Chunk Cache (O(1) HIT)   │
+│  IotaDB Lorelake Content-Addressed Chunk Cache (O(1) HIT)   │
 │  └─► Warm Return: 761 µs (No Re-decode, No Alloc)           │
 └──────────────┬──────────────────────────────────────────────┘
                ▼ (Cache Miss: Pure Rust Pipeline)
@@ -95,7 +95,7 @@ Upstream imgproxy advertises its capabilities across its open-source and Pro edi
 | **Memory Safety** | C Memory Vulnerable | C Memory Vulnerable | **100% Memory Safe (Pure Rust)** |
 | **Basic & Advanced URL DSL** | Yes | Yes | **100% Drop-In Compatible** |
 | **HMAC-SHA256 URL Signing** | Yes | Yes | **Yes (Timing-Safe, Key Rotation)** |
-| **Conditional 304 & ETags** | Basic | Basic | **Content-Addressed (BLAKE3/SangDB)** |
+| **Conditional 304 & ETags** | Basic | Basic | **Content-Addressed (BLAKE3/IotaDB)** |
 | **Resizing Algorithms** | Linear | Linear, Lanczos | **Nearest, Bilinear, Lanczos3, Cubic** |
 | **Smart Gravity Cropping** | Yes | Yes | **Yes (Smart edge detection & focal point)** |
 | **Video Thumbnails (`/vts:`)** | ❌ No | ✅ Paid | **✅ Included (H.264 / MP4 keyframe decode)** |
@@ -105,7 +105,7 @@ Upstream imgproxy advertises its capabilities across its open-source and Pro edi
 | **Unsharp Masking (`/ush:`)** | ❌ No | ✅ Paid | **✅ Included (Parametric kernel filter)** |
 | **Color Filters (Duotone/Colorize)**| ❌ No | ✅ Paid | **✅ Included (Linear-space tinting)** |
 | **SSRF Defense & Private Net Blocks**| Basic CIDR | Basic CIDR | **Biota (Pinned DNS + hardware boundary)** |
-| **Chunk Deduplication Cache** | ❌ No | ❌ No | **SangDB Lorelake O(1) Chunk Cache** |
+| **Chunk Deduplication Cache** | ❌ No | ❌ No | **IotaDB Lorelake O(1) Chunk Cache** |
 | **Telemetry & Metrics** | Basic / slog | slog (v4) | **Zero-Alloc Tracing + Prometheus Exposition** |
 | **License** | MIT (crippled) | Proprietary Commercial | **Apache 2.0 / MIT (Complete Freedom)** |
 
@@ -277,7 +277,7 @@ docker run -d -p 8088:8088 \
 
 For years, developers accepted that image processing servers had to be written in C or wrapped in Cgo, had to consume hundreds of megabytes of container space, and had to hold back video extraction and watermarking behind enterprise paywalls.
 
-`tas-media-proxy` proves that **pure Rust, content-addressed storage (SangDB/Lorelake), and sovereign codecs (`transcode`)** deliver a superior architecture: **faster, safer, lighter, and completely open.**
+`tas-media-proxy` proves that **pure Rust, content-addressed storage (IotaDB/Lorelake), and sovereign codecs (`transcode`)** deliver a superior architecture: **faster, safer, lighter, and completely open.**
 
 - **Code**: [github.com/Tasmanian-Cloud/hosting-runtime](https://github.com/Tasmanian-Cloud/hosting-runtime)
 - **Research & Benchmarks**: [github.com/Ptyktos/research](https://github.com/Ptyktos/research)

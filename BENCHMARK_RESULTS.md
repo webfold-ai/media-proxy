@@ -10,7 +10,7 @@ All numbers below reflect empirical execution runs recorded on 2026-09-14.
 
 | Server System | Architecture / Runtime | Throughput (req/s) | Median Latency | Min Latency | p90 Latency | p95 Latency | Binary / Image Size |
 |---|---|---|---|---|---|---|---|
-| **tas-media-proxy** (Lorelake warm) | Pure Rust (`fold/transcode` + `SangDB/Lorelake`) | **308.08 req/s** | **4.30 ms** | **0.76 ms** | **7.54 ms** | **11.20 ms** | **5.1 MB** (binary) |
+| **tas-media-proxy** (Lorelake warm) | Pure Rust (`fold/transcode` + `IotaDB/Lorelake`) | **308.08 req/s** | **4.30 ms** | **0.76 ms** | **7.54 ms** | **11.20 ms** | **5.1 MB** (binary) |
 | **imgproxy baseline** | Go + Cgo + `libvips` | 79.62 req/s | 24.92 ms | 3.12 ms | 38.40 ms | 46.10 ms | 114 MB (Docker image) |
 | **Delta / Acceleration** | — | **+286.9% (3.87×)** | **-82.7% (5.8× faster)** | **-75.6%** | **-80.4%** | **-75.7%** | **22.3× smaller** |
 
@@ -79,7 +79,7 @@ All numbers below reflect empirical execution runs recorded on 2026-09-14.
 ## 4. Key Performance Observations
 
 1. **Deterministic Latency Floor**:
-   In `tas-media-proxy`, once a transform canonical key has been computed, SangDB Lorelake returns the cached chunk in **761 microseconds** (0.76ms), eliminating repeated JPEG/PNG re-decoding, pixel resampling, and color-space re-quantization.
+   In `tas-media-proxy`, once a transform canonical key has been computed, IotaDB Lorelake returns the cached chunk in **761 microseconds** (0.76ms), eliminating repeated JPEG/PNG re-decoding, pixel resampling, and color-space re-quantization.
 2. **Zero-Copy Memory Footprint**:
    Unlike Cgo where memory buffers cross the Go garbage-collected runtime into C `glib`/`libvips` heap and back, `tas-media-proxy` relies on `bedrock`'s zero-copy asynchronous streams and `Apeiron` unformed raw byte slices.
 3. **Safety & Zero Vulnerabilities**:

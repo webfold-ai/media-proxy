@@ -1,6 +1,6 @@
 [package]
 name = "tas-media-proxy"
-description = "Sovereign Media Proxy for Tasmanian Cloud — ImgProxy feature set restood on SangDB/Lorelake, Apeiron unformed buffers, Biota safe-fetch SSRF defense, Bedrock transport, and fold/transcode pure-Rust codecs."
+description = "Sovereign Media Proxy for Tasmanian Cloud — ImgProxy feature set restood on IotaDB/Lorelake, Apeiron unformed buffers, Biota safe-fetch SSRF defense, Bedrock transport, and fold/transcode pure-Rust codecs."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

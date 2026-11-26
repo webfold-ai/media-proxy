@@ -28,7 +28,7 @@ Today, we’re open-sourcing **tas-media-proxy** and launching **Tas Media Cloud
 ⚡ **3.87× Higher Throughput & 5.8× Lower Latency**: Measured against the ETH Zurich DIV2K 2K validation benchmark (308 req/s vs 79 req/s; 4.3ms median latency).
 💾 **5.1 MB Static Binary**: 22× smaller footprint than upstream Docker images.
 💎 **All Pro Features Free & Open-Source**: Video thumbnails, AES encrypted URLs, text watermarks, duotone, unsharp masking.
-🧠 **SangDB Lorelake Cache**: Content-addressed chunk cache delivering warm transforms in 761 microseconds.
+🧠 **IotaDB Lorelake Cache**: Content-addressed chunk cache delivering warm transforms in 761 microseconds.
 🔄 **100% Drop-In Compatible**: Identical URL signature format and options DSL—switch by pointing your domain.
 
 We’d love for you to spin up the binary, benchmark it against your current media pipeline, and let us know what you think!
@@ -51,7 +51,7 @@ Managed Cloud: https://tasmanian.cloud/media
 - **Key Differentiators**:
   1. **Pure Rust Architecture**: Completely avoids Cgo FFI and libvips heap corruption issues.
   2. **No Feature Paywalls**: Video thumbnail extraction, AES URL decryption, parametric unsharp masking, and custom watermarking are standard in OSS.
-  3. **SangDB Lorelake Deduplication**: Sub-millisecond warm-cache response times (761µs) on identical content chunks.
+  3. **IotaDB Lorelake Deduplication**: Sub-millisecond warm-cache response times (761µs) on identical content chunks.
   4. **SSRF-Proof Networking**: Biota network safety prevents private IP leakage and rebinding attacks natively.
   5. **Tiny Footprint**: 5.1 MB self-contained binary vs 114 MB+ container.
 - **License**: Apache 2.0 / MIT
@@ -173,7 +173,7 @@ Median Latency:
 tas-media-proxy ▓ 4.30ms
 imgproxy        ▓▓▓▓▓▓ 24.92ms
 
-Warm cache hit floor: 761 microseconds via SangDB Lorelake.
+Warm cache hit floor: 761 microseconds via IotaDB Lorelake.
 ```
 
 **Tweet 5 (The Pro Feature Liberation)**:
