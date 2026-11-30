@@ -1,5 +1,3 @@
-# tas-media-proxy
-
 An image proxy written in Rust. It fetches a remote image, resizes or converts it as the URL asks, and serves the result over HTTP. It reads the same URL format as imgproxy.
 
 ## Status
