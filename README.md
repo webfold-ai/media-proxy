@@ -1,5 +1,7 @@
 An image proxy written in Rust. It fetches a remote image, resizes or converts it as the URL asks, and serves the result over HTTP. It reads the same URL format as imgproxy.
 
+![media-proxy](assets/social-card.png)
+
 ## Status
 
 Preview. Version comes from a parent workspace (`version.workspace = true`) that is not in this repository, so the crate does not build from a fresh clone of this repository alone. It is not published (`publish` is inherited from that workspace too; treat it as not on crates.io). The author of this README change did not build or run it.
